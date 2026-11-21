@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue-快速入门</title>
+</head>
+
+<!-- - 准备
+  - 引入vue模块（官方提供）
+  - 创建vue程序的应用实例，控制视图的元素 :createApp
+  - 准备元素（div），被vue控制
+
+- 数据驱动视图
+  - 准备数据 data 
+  - 通过插值表达式渲染页面 -->
+
+
+<body>
+
+  <div id="app">
+    <h1>{{message}}</h1>
+  </div>
+
+  
+  <script type="module">
+    import{ createApp }from 'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.min.js'
+    createApp({
+      data(){
+        return{
+          message:'hello vue'
+        }
+      }
+    }).mount('#app');
+
+
+    //hello vue
+    </script>
+
+</body>
+</html>

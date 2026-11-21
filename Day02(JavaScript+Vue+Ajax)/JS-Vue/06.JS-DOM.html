@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JS-DOM</title>
+</head>
+<body>
+  
+<h1 id="title1">11111</h1>
+<h1>22222</h1>
+<h1>33333</h1>
+
+
+
+<script>
+  //1.修改第一个标签的文本内容
+  //1.1获取DOM对象
+
+      //#标签去获取
+      //1. let h1= document.querySelector('#title1');
+
+      //元素选择器去获取
+       let hs=document.querySelectorAll('h1');    
+           
+          
+  //1.2 调用DOM对象的属性和方法
+  // h1.innerHTML='修改后的文本内容' ;
+
+  //querySelectorAll 伪数组对第2个元素22222 进行修改
+   hs[1].innerHTML='修改后的文本内容' ;
+
+  </script>
+</body>
+</html>
+
+
+<!-- <script>
+//小结:### DOM（极简小结）
+1. **DOM是什么**：文档对象模型，JS 提供的操作网页内容的 API
+2. **获取 DOM 对象**：
+   - `document.querySelector('选择器')` → 获取**第一个**匹配的元素
+   - `document.querySelectorAll('选择器')` → 获取**所有**匹配的元素（伪数组）
+---
+> **一句话**：DOM 是 JS 操作页面的工具，`querySelector拿单个，
+`querySelectorAll拿多个。选择器写法跟 CSS 一样（`#id`、`.class`、`标签`）。
+</script> -->
