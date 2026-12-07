@@ -1,0 +1,39 @@
+#定义对象或map集合
+#name前面有2个空格,:后面有一个空格
+#user:
+#  name: Tom
+#  age: 18
+#  gender: 男
+
+
+  #定义数组/List/Set集合的形式
+  #-前面有2个空格,-后面有一个空格
+#hobby:
+#  - Java
+#  - game
+#  - sport
+
+#这里是去把application.properties的全部变成 application.yml格式的文件
+#这里是照着application的文件输入,自动去弹出,比如你写springapplicationname,就会自动弹出
+
+#配置数据库连接信息
+spring:
+  application:
+    name: springboot-mybatis-quickstart
+
+  datasource:
+    type: Alibaba.druid.pool.DruidDataSource
+    url: jdbc:mysql://localhost:3306/web01
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 1234
+
+#mybatis 的日志输出
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+  mapper-locations: classpath:mapper/*.xml
+    -
+
+

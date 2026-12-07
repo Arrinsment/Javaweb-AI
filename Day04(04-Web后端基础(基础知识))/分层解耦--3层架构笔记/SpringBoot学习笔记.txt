@@ -14,7 +14,7 @@ SpringMVC 扫描注解，开始匹配：
 - @RestController
   Rest：Representational State Transfer 表现层状态转移（接口风格，返回JSON数据）
   Controller：控制器（一整个营业柜台的柜台,有卖面的,卖饭的,比如URL地址上是 /"宜宾燃面",我肯定去看卖面的营业窗口）
-  ✅ 底层本质：`@RestController = @Controller + @ResponseBody` 组合注解
+  底层本质：`@RestController = @Controller + @ResponseBody` 组合注解
   -1. @ResponseBody
     Response：响应
     Body：主体
@@ -28,7 +28,7 @@ SpringMVC 扫描注解，开始匹配：
      Mapping：映射、绑定（把URI路径 `/yibinmian` 和下面这个方法绑定在一起，这个路径名字你可以自定义，就像菜名,宜宾燃面,兰州拉面） 
     匹配成功，找到对应方法，执行代码：Controller → Service → Dao
     > Service：服务、业务（处理业务逻辑，厨师）
-    > Dao：Data Access Object 数据访问对象（读写数据，备菜员）
+    > Dao：Data Access Object 数据访问对象（读写数据，备菜员)(现在来看因为我们在用mybatis框架去操控数据库,Dao我们也可以去叫做Mapper)
 
 拿到数据 → 因为有 `@ResponseBody`（被@RestController自带包含），SpringMVC自动把Java对象转为JSON（JavaScript Object Notation JS对象标记，数据格式）
 交给Tomcat → Tomcat把JSON返回浏览器

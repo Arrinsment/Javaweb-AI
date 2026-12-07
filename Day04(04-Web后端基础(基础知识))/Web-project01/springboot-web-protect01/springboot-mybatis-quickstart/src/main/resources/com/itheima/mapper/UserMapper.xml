@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+
+     <!--   2. XML 映射文件的 namespace 属性为 Mapper 接口全限定名一致。-->
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.itheima.mapper.UserMapper">
+
+<!--
+    resultType: 查询单条返回记录所封装的类型,比如一条用户数据类型是User,那么这里返回的也是User的全类名(鼠标右键,copy reference)
+-->
+
+<!--
+        3. XML 映射文件中 sql 语句的 id 与 Mapper 接口中的方法名一致，并保持返回类型一致。
+-->
+    <select id="findAll" resultType="com.itheima.pojo.User">
+        select * from user
+    </select>
+
+</mapper>
+
+<!--
+        XML 映射文件的名称与 Mapper 接口名称一致，并且将 XML 映射文件和 Mapper 接口放置在相同包下（同包同名）。
+-->
+
+
