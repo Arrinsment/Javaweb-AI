@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--因为我们写的sql语句比较复杂,所以通过xml映射配置文件的形式去配置-->
+<!--要求1:同包,同名,比如接口在com.itheima.mapper下面,resources下创建的目录也要是 com/itheima/mapper 这种格式-->
+<!--去mybatis中文网,找到"已映射的SQL语句",复制头部的DOCTYPE,namespace填Mapper接口的全类名(右键接口 Copy Reference)-->
+
+<mapper namespace="com.itheima.mapper.EmpMapper">
+
+
+    <!-- 字符串拼接用的是concat('你','好','美') 拼接为你好美 -->
+    <!-- 动态SQL:条件传了才拼接,不传就查全部 -->
+    <!-- - 随着用户的输入或外部条件的变化而变化的 SQL 语句，我们称为 **动态 SQL**。
+    <if>`：判断条件是否成立，如果条件为 true，则拼接 SQL。
+    <where>`：根据查询条件，来生成 where 关键字，并会自动去除条件前面多余的 and 或 or。-->
+
+    <select id="list" resultType="com.itheima.pojo.Emp">
+
+        select e.*, d.name deptName from emp e left join dept d on e.dept_id = d.id
+       <where>
+           <if test="name != null and name != ''">
+               e.name like concat('%',#{name},'%')
+           </if>
+           <if test="gender != null">
+               and e.gender = #{gender}
+           </if>
+           <if test="begin != null and end != null">
+               and e.entry_date between #{begin} and #{end}
+           </if>
+       </where>
+        order by e.update_time desc
+    </select>
+
+</mapper>

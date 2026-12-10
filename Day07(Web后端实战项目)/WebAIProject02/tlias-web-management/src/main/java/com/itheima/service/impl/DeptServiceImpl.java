@@ -6,6 +6,7 @@ import com.itheima.service.DeptService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -33,4 +34,31 @@ public class DeptServiceImpl implements DeptService {
     public void deleteById(Integer id) {
         deptMapper.deleteByID(id);
     }
+
+    @Override
+    public void add(Dept dept) {
+
+        //1.补全基础属性-createTime ,updateTime,(这里的createTime ,updateTime 其实设置都是当前系统时间)
+         dept.setCreateTime(LocalDateTime.now());
+         dept.setUpdateTime(LocalDateTime.now());
+
+         //同样注意:用注入的代理对象 deptMapper(小写)调用,而不是接口名 DeptMapper
+         deptMapper.insert(dept);
+    }
+
+    @Override
+    public Dept getById(Integer id) {
+        return deptMapper.getByID(id);
+    }
+
+    @Override
+    public void update(Dept dept) {
+        //1.补全基础属性-createTime ,updateTime,(这里的createTime ,updateTime 其实设置都是当前系统时间)
+        dept.setUpdateTime(LocalDateTime.now());
+
+        //同样注意:用注入的代理对象 deptMapper(小写)调用,而不是接口名 DeptMapper
+        deptMapper.update(dept);
+    }
+
+
 }

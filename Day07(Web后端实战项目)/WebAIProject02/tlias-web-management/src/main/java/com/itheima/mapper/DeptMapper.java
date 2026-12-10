@@ -8,6 +8,8 @@ import java.util.List;
 @Mapper
 public interface DeptMapper {
 
+
+
     /**
      *1.查询所有的部门数据
      */
@@ -31,14 +33,20 @@ public interface DeptMapper {
 
 
     //方式三:驼峰命名法,也是我们最推荐的
+    //基本语法规则:
+    //1. 驼峰命名是什么
+    //- 小驼峰（Java 实体属性常用）：第一个单词小写，后面每个单词首字母大写
+    //`createTime` → create（创建） + Time（时间）
+    //- 大驼峰（类名用）：每个单词首字母大写：`DeptService`
+    //下划线命名一般是数据库字段习惯：`create_time`。
+
     //如果字段名和属性名符合驼峰命名规则，mybatis会自动通过下划线命名转换。
     //在application.yml文件中有,就是在mybaits下面配置下面这个
     // 开启下划线转驼峰映射:create_time -> createTime( #开启驼峰命名映射开关)
-    //map-underscore-to-camel-case: true
+    //map-underscore-to-camel-case: true(就是自动把create_time转化为createTime然后放在Dept里面)
     @Select("select  id, name, create_time , update_time  from  dept order by update_time desc")
 
     List<Dept> findAll();
-
 
     /**
      * 2.根据ID去删除部门
@@ -46,4 +54,32 @@ public interface DeptMapper {
     //这里#{}相当于?会根据你传入的不同id而发生变化
     @Delete("delete from dept where id=#{id}")
     void deleteByID(Integer id);
+
+
+    /**
+     * 3.去新增加部门
+     * @param dept
+     */
+
+    //注意:insert方向【没有】自动驼峰转化!列名create_time是手写的,#{createTime}是精确按属性名去dept对象调getCreateTime()取值
+    //两边对应关系是手动写的:列名用下划线(数据库习惯),#{}里用驼峰(Java属性名),写#{create_time}会直接报错找不到属性
+    //驼峰自动转化(map-underscore-to-camel-case)只在【查询结果封装】时生效:列名->属性名,方向别搞混
+
+    @Insert("insert into  dept(name, create_time, update_time) values(#{name},#{createTime},#{updateTime} )")
+    void insert(Dept dept);
+
+
+    /**
+     * 根据ID去查询部门
+     */
+    @Select("select * from dept where id=#{id}")
+    Dept getByID(Integer id);
+
+    /**
+     *更新部门
+     * @param dept
+     */
+    //注意两个易错点:1. #{updateTime}和where之间要有空格 2. 结尾不要多写括号
+    @Update("update dept set name=#{name}, update_time=#{updateTime} where id=#{id}")
+    void update(Dept dept);
 }

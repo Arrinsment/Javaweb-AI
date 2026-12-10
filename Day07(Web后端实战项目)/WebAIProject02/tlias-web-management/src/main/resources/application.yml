@@ -34,6 +34,6 @@
        #开启下划线转驼峰映射:create_time -> createTime( #开启驼峰命名映射开关)
        map-underscore-to-camel-case: true
 
-     mapper-locations: classpath:mapper/*.xml
+     mapper-locations: classpath:com/itheima/mapper/*.xml
 
 

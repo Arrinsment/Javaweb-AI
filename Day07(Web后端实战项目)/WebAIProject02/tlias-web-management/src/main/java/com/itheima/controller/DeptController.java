@@ -3,13 +3,11 @@ package com.itheima.controller;
 import com.itheima.pojo.Dept;
 import com.itheima.pojo.Result;
 import com.itheima.service.DeptService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
 
 //层架构职责（查询部门需求）
 //1.- Controller
@@ -25,8 +23,16 @@ import java.util.List;
 //流程：浏览器 → Controller → Service → Mapper → 数据库
 
 
+
+//公共路径前缀必须放在【类声明的上面】,才是类级注解,对类里所有方法生效
+//如果写在类体内部、某个方法上方,它就只属于那个方法,起不到前缀作用
+@Slf4j
 @RestController
+@RequestMapping("/depts")
 public class DeptController {
+
+    //这是日志类必须要去写的规定,当然也可以在类上面加个@slf4j
+   // private  static final Logger log= LoggerFactory.getLogger(DeptController.class);
 
     //这里要严格按照接口文档来
     //请求路径：/depts
@@ -50,8 +56,13 @@ public class DeptController {
     //这里如果觉得上面的注解过于繁琐,可以去用下面的注解,就是@GetMapping("/depts"),直接限制请求方式为GET
 
 
+    //额外的去说几句,就是因为下面这里的 @GetMapping, @DeleteMapping......
+    //都有一个"/depts",重复的在最前面,所以把 @RequestMapping("/depts") 提到了类上面(见类声明处)
+    //下面的方法就都不用再写 "/depts" 了
+
     //--------------------------1.查询部门-------------------------------
-   @GetMapping("/depts")
+
+   @GetMapping
    public Result list() {
 
           System.out.println("查询全部的部门数据");
@@ -110,14 +121,81 @@ public class DeptController {
     //方式三,前端传来的方法名和服务端请求方法名完全一致,完全是相同那么就可以把这里的@Request完全去省略
     //然后也是自动在id的后面加个required = false,你传不传id都无所谓,如果不传就返回null
 
-    @DeleteMapping("/depts")
+    @DeleteMapping
+    //@DeleteMapping("/depts")
     public Result delete(Integer id){
 
         System.out.println("根据ID删除部门"+id);
+        log.info("根据ID删除部门: {}",id);//这里的id会自动把前面的 {}给自动替换掉
         deptService.deleteById(id);
         return  Result.success();
     }
 
+
+    //-------------------------3.新增部门------------------------------------
+
+    //1.3.2 请求参数
+    //格式：application/json
+    //请求参数样例：
+    //{
+    //    "name": "教研部"
+    //}
+    @PostMapping
+    //@PostMapping("/depts")
+    //这里详细讲讲这个@RequestBody,这个新增部门,他的请求参数的格式,是一个json格式的数据
+    //然后这个@RequestBody就会自动把这个json数据拆开,然后放在,比如这个样例的"name":"教研部",用dept去接收后放在Dept里面
+    //当然前提是你这个Dept里面的得有name这个属性,然后ctrl+左键进入到这个Dept后发现 private String name,有这么一行,就是有这个属性的
+
+    //这里的@RequestBody实际上干了,2件事情
+    //1,new对象,起了一个名字叫dept(Dept dept=new Dept())
+    //2.把joson格式的数据的拆开放在dept里面去("name":"教研部,这里的"教研部"),前提是Dept得有这个name
+
+    public  Result add(@RequestBody Dept dept){
+        log.info("新增部门: {}",dept);
+        System.out.println("新增部门"+dept);
+        //注意:要用注入的对象 deptService(小写开头)调用,而不是接口名 DeptService
+        //接口名.方法() 是静态调用写法,add 是实例方法,必须拿对象来调
+        deptService.add(dept);
+        return  Result.success();
+    }
+
+   //-----------------------4.根据ID查询部门-----------------------------
+
+    /*
+   @GetMapping("/depts/{id}")
+    //这个注解@PathVariable,会根据里面放入的形参名字,自动去上面的/depts/{id}的{id}去找到id然后赋值给deptId,
+   public Result getInfo(@PathVariable("id")Integer deptId){
+       System.out.println("根据ID去查询部门 :"+deptId);
+       return  Result.success();
+   }*/
+
+    //上面的这种写法还有一个简写的形式,就是如果Integer 后面的名字是id,就是和@GetMapping("/depts/{id}"),/depts/{id}的id一样
+    //其实@PathVariable后面的("id")可以省略
+
+    //@GetMapping("/depts/{id}")
+    @GetMapping("/{id}")
+    //这个注解@PathVariable,会根据里面放入的形参名字,自动去上面的/depts/{id}的{id}去找到id然后赋值给deptId,
+    public Result getInfo(@PathVariable Integer id) {
+        log.info("根据ID去查询部门 :{}",id );
+        System.out.println("根据ID去查询部门 :" + id);
+            Dept dept =  deptService.getById(id);
+        return Result.success(dept);
+    }
+
+   //-----------------  ---5.根据ID修改数据------------------------------
+
+    //@PutMapping("/depts")
+    @PutMapping
+    //这里前端的请求参数的格式是application/json的格式
+    //还是老办法利用@RequestBody的方式把json格式解析到一个(Dept)对象中
+    public Result update(@RequestBody Dept dept){
+
+        log.info("根据部门去修改数据: {}",dept);
+        deptService.update(dept);
+        //为什么增删改不用给前端返回额外的数据,如果不返回,前端要怎么去拿到json格式去渲染呢?
+        //这里前端自己默认是去重新去调用了一个查的操作,重新从数据库拿到数据渲染在界面上面
+        return  Result.success();
+    }
 
 }
 
