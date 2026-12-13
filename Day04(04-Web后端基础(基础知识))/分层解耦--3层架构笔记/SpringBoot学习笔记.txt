@@ -32,3 +32,5 @@ SpringMVC 扫描注解，开始匹配：
 
 拿到数据 → 因为有 `@ResponseBody`（被@RestController自带包含），SpringMVC自动把Java对象转为JSON（JavaScript Object Notation JS对象标记，数据格式）
 交给Tomcat → Tomcat把JSON返回浏览器
+
+http://localhost:8080/emp?page=1&pageSize=5 ,这个page=1和pageSize=5,2个参数的值,是进入到/emp这个窗口后,springMVC把他拆分后交给对应的窗口的
