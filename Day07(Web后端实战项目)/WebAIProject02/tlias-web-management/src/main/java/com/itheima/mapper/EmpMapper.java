@@ -5,8 +5,10 @@ import com.itheima.pojo.EmpQueryParam;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  *  员工信息
@@ -14,6 +16,7 @@ import java.util.List;
 
 @Mapper
 public interface EmpMapper {
+
 
   /*//------------------------------------------原始分页查询的方式------------------------------------
 
@@ -59,4 +62,57 @@ public interface EmpMapper {
           +" values (#{username},#{name},#{gender},#{phone},#{job},#{salary},#{image},#{entryDate},#{deptId},#{createTime},#{updateTime})")
   void insert(Emp emp);
 
+
+  //---------------------------删除员工-------------------------
+   void deleteById(Integer[] ids);
+
+
+
+
+  //--------------根据id去查询员工的工作信息以及员工的工作经历信息----------
+  //面对比较复杂的SQL语句,可以直接在xml文件上去定义,
+  //这里是直接把光标移动到getById上面,然   后去按Alt+enter
+    Emp getById(@Param("id") Integer id);
+
+
+  /**
+   * 根据id去更新员工的基本信息
+   * @param emp
+   */
+  void updateById(Emp emp);
+
+
+
+  /**
+   * 统计员工职位人数
+   * @return
+   */
+  List<Map<String,Object>> countEmpJobData();
+    //MyBatis用resultType="java.util.Map"时的规则：一行 →
+  //然后注意!
+  //他的List集合实际上封装的是 一个个Map<>集合对象,也就是把Map集合去当作了泛型
+  // pos	 num
+  // 班主任	 6
+  // 讲师	 12
+  // 咨询师	 5
+  //他的表结构大概是这种,他实际上是往每个集合中去添加了2条数据,键都是不同的
+  //类似下面这种的感觉
+  //HashMap<String,Object>hm=new HashMap<>();
+  // hm.put("pos","班主任");
+  // hm.put("num",6);
+
+  //然后把不同的Map集合封装在List集合中
+
+
+  /**
+   * 统计员工性别人数
+   * @return
+   */
+  List<Map<String, Object>> countEmpGenderData();
+
+
+
+
 }
+
+

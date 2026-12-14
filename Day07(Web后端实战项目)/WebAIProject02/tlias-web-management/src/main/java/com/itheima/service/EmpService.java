@@ -12,7 +12,6 @@ import com.itheima.pojo.PageResult;
 
 public interface EmpService {
 
-
     //原来的方法(分页查询)
     //PageResult<Emp> page(Integer page, Integer pageSize, String name, Integer gender, LocalDate begin,LocalDate end);
 
@@ -25,5 +24,21 @@ public interface EmpService {
      * @param emp
      */
     void save(Emp emp);
+
+    /**
+     * 批量删除员工的信息
+     * @param ids
+     */
+    void delete(Integer[] ids);
+
+
+    /**
+     * 根据id去查询员工的信息
+     * @param id
+     * @return
+     */
+    Emp getInfo(Integer id);
+
+    void update(Emp emp);
 }
 

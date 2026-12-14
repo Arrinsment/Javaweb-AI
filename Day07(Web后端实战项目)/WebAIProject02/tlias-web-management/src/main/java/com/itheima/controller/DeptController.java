@@ -108,9 +108,11 @@ public class DeptController {
     //这个@RequestParam,当你往里面绑定了一个"id"后,他会自动的把
     //http://localhost:8080/depts?id=1 这个id=后面的1,放在deptId里面
     //然后注意这个@RequestParam,一旦你声明了这个注解,那么该参数声明的时候必须去传入,比如下面的"id"
-    //如果你不去传递,默认会去报错,默认required为true
-    //如果你不想去传入,在id的后面加个required = false即可
-    /*@DeleteMapping("/depts")
+    //如果你不去传递,默认会去报错,因为默认required为true
+    //如果你 不确定 是否要去传入,在注解里面加个required = false即可(就是)可传可不传,不传也不会报错,但是如果Required =true,不传一定报错)
+    //required=false时不传不报错,只是deptId=null,
+
+    /*
     public Result delete(@RequestParam(value = "id",required = false) Integer deptId){
 
         System.out.println("根据ID删除部门"+deptId);
@@ -118,8 +120,8 @@ public class DeptController {
         return  Result.success();
     }*/
 
-    //方式三,前端传来的方法名和服务端请求方法名完全一致,完全是相同那么就可以把这里的@Request完全去省略
-    //然后也是自动在id的后面加个required = false,你传不传id都无所谓,如果不传就返回null
+    //方式三,前端传来的方法名和服务端请求方法名完全一致,完全是相同那么就可以把这里的@RequestParam完全去省略
+    //然后也是自动在id的后面加个required = false,你传不传id都无所谓,只不过你不传就返回null
 
     @DeleteMapping
     //@DeleteMapping("/depts")
@@ -130,6 +132,16 @@ public class DeptController {
         deptService.deleteById(id);
         return  Result.success();
     }
+
+//这里额外说句 哪怕你这里写的名字和前端传来的URL的地址都相同(这里都是 id ),还是建议都去加上@RequestParam,比如下面
+
+/*public Result delete(@RequestParam Integer id){
+
+    System.out.println("根据ID删除部门"+id);
+    log.info("根据ID删除部门: {}",id);//这里的id会自动把前面的 {}给自动替换掉
+    deptService.deleteById(id);
+    return  Result.success();
+}*/
 
 
     //-------------------------3.新增部门------------------------------------
@@ -142,6 +154,7 @@ public class DeptController {
     //}
     @PostMapping
     //@PostMapping("/depts")
+
     //这里详细讲讲这个@RequestBody,这个新增部门,他的请求参数的格式,是一个json格式的数据
     //然后这个@RequestBody就会自动把这个json数据拆开,然后放在,比如这个样例的"name":"教研部",用dept去接收后放在Dept里面
     //当然前提是你这个Dept里面的得有name这个属性,然后ctrl+左键进入到这个Dept后发现 private String name,有这么一行,就是有这个属性的
@@ -162,7 +175,13 @@ public class DeptController {
    //-----------------------4.根据ID查询部门-----------------------------
 
     /*
-   @GetMapping("/depts/{id}")
+   @GetMapping("/depts/{id}"),路径参数的格式
+   //这里实际上是路径参数:
+   /depts/5 → 值长在路径里→路径参数,用{id}占位+ 用这个@PathVariable接后,SpringMVC会自动把id拿出来给depId
+
+   //然后向我们之前这种depts?id=5,就是之间用@RequestParam去接
+   /depts?id=5` → 值挂在？后面 → 查询参数，用@RequestParam去接
+
     //这个注解@PathVariable,会根据里面放入的形参名字,自动去上面的/depts/{id}的{id}去找到id然后赋值给deptId,
    public Result getInfo(@PathVariable("id")Integer deptId){
        System.out.println("根据ID去查询部门 :"+deptId);
@@ -182,6 +201,7 @@ public class DeptController {
         return Result.success(dept);
     }
 
+
    //-----------------  ---5.根据ID修改数据------------------------------
 
     //@PutMapping("/depts")
@@ -196,6 +216,8 @@ public class DeptController {
         //这里前端自己默认是去重新去调用了一个查的操作,重新从数据库拿到数据渲染在界面上面
         return  Result.success();
     }
+
+
 
 }
 

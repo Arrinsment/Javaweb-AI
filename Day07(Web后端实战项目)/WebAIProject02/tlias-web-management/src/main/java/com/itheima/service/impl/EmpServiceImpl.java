@@ -4,10 +4,8 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.itheima.mapper.EmpExprMapper;
 import com.itheima.mapper.EmpMapper;
-import com.itheima.pojo.Emp;
-import com.itheima.pojo.EmpExpr;
-import com.itheima.pojo.EmpQueryParam;
-import com.itheima.pojo.PageResult;
+import com.itheima.pojo.*;
+import com.itheima.service.EmpLogService;
 import com.itheima.service.EmpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -26,6 +25,10 @@ public class EmpServiceImpl implements EmpService {
 
     @Autowired
     private EmpExprMapper empExprMapper;
+
+
+    @Autowired
+    private EmpLogService empLogService;
 
     /*//-----------------------------------原始的分页查询----------------------------------------
     @Override
@@ -94,23 +97,80 @@ public class EmpServiceImpl implements EmpService {
 
     }
 
+
     @Override
-    @Transactional(rollbackFor = Exception.class) //事务:插员工和插经历必须同时成功/同时失败,避免产生没有经历的脏员工数据
+    @Transactional(rollbackFor = {Exception.class})
+    //事务:插员工和插经历必须同时成功/同时失败,避免产生没有经历的脏员工数据
+    //- 注解：`@Transactional`
+    //- 作用：将当前方法交给 spring 进行事务管理，方法执行前，开启事务；成功执行完毕，提交事务；出现异常，回滚事务
+    //- 位置：业务（service）层的方法上、类上、接口上
+    //所谓事物就是可以同时完成的一个整体,要么同时添加成功,比如员工和员工经历的这2张表,要是一个失败,就会事物回滚,全部都一起添加失败
+    //它默认是运行时的异常他才会进行事物管理,但如果是编译的时候的异常,就不一定了,比如我手动去 throw new Exception("错误异常"),就会事物管理失败(不会同时管理)
+    //为了让所有异常(无论是运行时的异常还是编译时的异常)都进行事物管理,可以在@Transactional后面加上一个(rollbackFor = {Exception.class})
+
     public void save(Emp emp) {
 
-        emp.setCreateTime(LocalDateTime.now());
-        emp.setUpdateTime(LocalDateTime.now());
-        //1.保存员工的基本信息(@Options会把自增id回填到emp.getId())
-        empMapper.insert(emp);//这里已经把主键Id得到了
 
-        //2.保存员工的工作经历信息
+        try {
+            emp.setCreateTime(LocalDateTime.now());
+            emp.setUpdateTime(LocalDateTime.now());
+            //1.保存员工的基本信息(@Options会把自增id回填到emp.getId())
+            empMapper.insert(emp);//这里已经把主键Id得到了
+
+            //2.保存员工的工作经历信息
+            List<EmpExpr> exprList = emp.getExprList();
+
+            if(!CollectionUtils.isEmpty(exprList)){
+                //把员工Id设置了
+                exprList.forEach(exp->exp.setEmpId(emp.getId()));
+               empExprMapper.insertBatch(exprList);
+
+            }
+
+        } finally {
+            //记录操作日志
+            EmpLog empLog= new EmpLog(null,LocalDateTime.now(),"新增员工"+emp);
+            empLogService.insertLog(empLog);
+        }
+    }
+
+
+    //还要去进行事物操作,就行下面同时去操作数据库,要么同时失败,要么同时成功
+    @Transactional(rollbackFor = {Exception.class})
+    @Override
+    public void delete(Integer[] ids) {
+
+        //1.批量删除员工的基本信息
+            empMapper.deleteById(ids);
+
+        //2.批量删除员工的工作经历信息
+           empExprMapper.deleteByEmpIds(ids);
+    }
+
+    //
+    @Override
+    public Emp getInfo(Integer id) {
+        return empMapper.getById(id);
+    }
+
+    @Transactional(rollbackFor = {Exception.class})
+    @Override
+    public void update(Emp emp) {
+
+        //1.根据ID去修改员工的基本信息
+         emp.setUpdateTime(LocalDateTime.now());
+         empMapper.updateById(emp);
+
+        //2.根据ID去修改员工的工作经历信息
+        //2.1 先去根据ID删除员工的原有的工作经历信息
+        empExprMapper.deleteByEmpIds(Arrays.asList(emp.getId()).toArray(new Integer[0]));
+
+        //2.2 在去添加这个员工的新的工作经历
         List<EmpExpr> exprList = emp.getExprList();
 
         if(!CollectionUtils.isEmpty(exprList)){
-            //把员工Id设置了
-            exprList.forEach(exp->exp.setEmpId(emp.getId()));
-           empExprMapper.insertBatch(exprList);
-
+            exprList.forEach(a->a.setEmpId(emp.getId()));
+            empExprMapper.insertBatch(exprList);
         }
 
     }

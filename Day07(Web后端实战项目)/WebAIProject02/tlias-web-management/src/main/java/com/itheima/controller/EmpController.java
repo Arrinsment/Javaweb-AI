@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
+
 @Slf4j
 @RestController
 
@@ -58,14 +60,41 @@ public class EmpController {
 
 
   //---------------------------新增员工----------------------------
-
     @PostMapping
     public Result  save(@RequestBody Emp emp ){
         log.info("新增员工: {}",emp);
         empService.save(emp);
         return  Result.success();
-
     }
 
+
+   //------------------------删除员工-------------------------
+    //请求参数样例：/emps?ids=1,2,3
+    @DeleteMapping
+    public Result delete(@RequestParam Integer []ids){
+      log.info("删除员工: {}", Arrays.toString(ids));
+      empService.delete(ids);
+      return  Result.success();
+    }
+
+    //-------------------根据ID去查询员工信息------------------------
+    //请求路径：/emps/{id},这是路径参数要去前面加上@PathVariable,这样SpringMVC才会把路径里面{id}的id,放在Integer id的id里面
+    @GetMapping("/{id}")
+    public Result getInfo(@PathVariable Integer id){
+      log.info("根据id去查询员工信息: {}",id);
+          Emp  emp=empService.getInfo(id);
+         return   Result.success(emp);
+    }
+
+
+   //----------------------修改员工---------------------
+
+    //json格式数据要想去封装在Emp里面要去加上一个注解@RequestBody
+    @PutMapping
+    public Result update(@RequestBody Emp emp){
+     log.info("员工信息:{}",emp);
+     empService.update(emp);
+     return  Result.success();
+    }
 
 }

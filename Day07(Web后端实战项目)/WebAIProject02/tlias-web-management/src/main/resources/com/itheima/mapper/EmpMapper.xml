@@ -9,6 +9,65 @@
 
 <mapper namespace="com.itheima.mapper.EmpMapper">
 
+    <!--根据ID更新员工的基本信息-->
+
+<!--
+      普通比较繁琐的方法,可以利用动态SQL语句去优化,防止怕传过来的是空串
+-->
+    <!--<update id="updateById">
+        UPDATE emp
+        SET
+            username = #{username},
+            password = #{password},
+            name = #{name},
+            gender = #{gender},
+            phone = #{phone},
+            job = #{job},
+            salary = #{salary},
+            image = #{image},
+            entry_date = #{entryDate},
+            dept_id = #{deptId},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>-->
+
+
+    <!--set标签：会自动生成set关键字；会自动的删除掉更新字段后多余,比如最后这里的update是空的,然后末尾就会多个逗号,这个set会自动去删除-->
+    <update id="updateById">
+        UPDATE emp
+        <set>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="job != null">job = #{job},</if>
+            <if test="salary != null">salary = #{salary},</if>
+            <if test="image != null and image != ''">image = #{image},</if>
+            <if test="entryDate != null">entry_date = #{entryDate},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!--批量删除员工的基本信息-->
+    <!--这里是去利用动态SQL的循环遍历去获取-->
+<!--
+    目标得到这个类似的  delete from emp where id in (1,2,3),
+    这里的in可以理解为单个的范围,就是id为1,或者id为2,或者id为3的都会被删除
+-->
+    <!--collections-"ids":集合名字,就是你要去什么集合去获取元素进行遍历
+    item:自己取的元素名字,separator:分隔符,open:开始的,close:结尾的
+    ,比如这里要想的到(1,2,3)开始就是(,结尾就是)
+    -->
+
+    <delete id="deleteById">
+        delete from emp where  id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
 
     <!-- 字符串拼接用的是concat('你','好','美') 拼接为你好美 -->
     <!-- 动态SQL:条件传了才拼接,不传就查全部 -->
@@ -31,6 +90,121 @@
            </if>
        </where>
         order by e.update_time desc
+    </select>
+
+
+
+    <!--根据ID去查询员工的基本信息以及员工的工作经历信息-->
+
+    <!--自动去封装,会生成2个emp对象,因为一个员工有多段工作经历(比如是2段),
+    然后根据笛卡尔积,就会生成2条数据,前面的员工是相同的,后面只有工作经历不相同 ,意思是每个emp对象的工作经历集合都是1-->
+  <!--  但问题是我们要的是,一个emp对象,有一个员工,然后多段工作经历都去封装到员工经历的集合中这种,因此我们要进行 手动封装 ,指定工作经历到集合中,其他员工信息在字段名中-->
+
+
+    <!--MyBatis的自动去封装-->
+    <!--<select id="getById" resultType="com.itheima.pojo.Emp">
+
+        select
+            e.* ,
+            ee.id ee_id,
+            ee.emp_id ee_empid,
+            ee.begin ee_begin,
+            ee.end ee_end,
+            ee.company ee_company,
+            ee.job ee_job
+        from emp e left join emp_expr ee on e.id = ee.emp_id
+        where e.id = #{id};
+    </select>-->
+
+
+
+
+        <!--定义ResultMap:手动指定"查询结果的每一列 -> 实体类的哪个属性"的对应规则(简单说说就是上面的 <resultMap就是我们去定义的一个规则>)
+        id="empResultMap":给这套映射规则起个名字,下面select的resultMap="empResultMap"要去执行的规则就是引用它
+        type="com.itheima.pojo.Emp":最终要封装成的主对象类型(一个员工)-->
+
+   <resultMap id="empResultMap" type="com.itheima.pojo.Emp">
+
+       <!--<id>:主键映射,最关键的一行!
+       column="id":SQL查出来的列名(数据库这边) / property="id":Emp实体的属性名(Java这边)-->
+
+     <!--  就是column从数据库查出来的数据去往Emp实体类property去封装-->
+       <id column="id" property="id"/>
+
+       <!--<result>:普通字段映射,column是查询结果的列名,property是实体属性名
+       名字完全一样的其实可以省略(靠自动映射),这里全部写出来是为了看清楚对应关系
+       像 entry_date -> entryDate 这种下划线转驼峰的,写了就不依赖全局驼峰开关-->
+       <result column="username" property="username"/>
+       <result column="password" property="password"/>
+       <result column="name" property="name"/>
+       <result column="gender" property="gender"/>
+       <result column="phone" property="phone"/>
+       <result column="job" property="job"/>
+       <result column="salary" property="salary"/>
+       <result column="image" property="image"/>
+       <result column="entry_date" property="entryDate"/>
+       <result column="dept_id" property="deptId"/>
+       <result column="create_time" property="createTime"/>
+       <result column="update_time" property="updateTime"/>
+
+       <!--封装工作经历信息:一对多的核心标签<collection>
+       作用:告诉MyBatis"经历这部分不是一对一字段,是子集合",多行里不同的经历要收进同一个List
+       property="exprList":Emp实体里那个List属性的名字(必须和实体里一模一样)
+       ofType="com.itheima.pojo.EmpExpr":集合里装的元素类型的全类名-->
+       <collection property="exprList" ofType="com.itheima.pojo.EmpExpr">
+
+           <!--经历自己的主键:column必须用SQL里的别名ee_id,不能用id(会和员工的id列冲突)
+           用它区分不同段经历,避免重复追加同一条经历-->
+
+           <id column="ee_id" property="id"/>
+           <!--下面这些column全是SQL里起的别名(ee_empid/ee_begin...),要和select里写的别名严格一致
+           这也是为什么SQL里要给经历表的列统统加ee_前缀:两张表都有id/job,不起别名就分不清了-->
+           <result column="ee_empid" property="empId"/>
+           <result column="ee_begin" property="begin"/>
+           <result column="ee_end" property="end"/>
+           <result column="ee_company" property="company"/>
+           <result column="ee_job" property="job"/>
+       </collection>
+
+   </resultMap>
+
+     <!--根据Id去查询全部员工-->
+    <select id="getById" resultMap="empResultMap">
+        select
+            e.* ,
+            ee.id ee_id,
+            ee.emp_id ee_empid,
+            ee.begin ee_begin,
+            ee.end ee_end,
+            ee.company ee_company,
+            ee.job ee_job
+        from emp e left join emp_expr ee on e.id = ee.emp_id
+        where e.id = #{id}
+    </select>
+
+    <!--统计员工职位人数的-->
+    <select id="countEmpJobData" resultType="java.util.Map">
+        select
+            (case when job=1 then '班主任'
+                  when job=2 then '讲师'
+                  when job=3 then '学工主管'
+                  when job=4 then '教研主管'
+                  when job=5 then '咨询师'
+                  else '其他' end) pos,
+            count(*) num
+        from emp group by job order by num
+    </select>
+
+
+    <select id="countEmpGenderData" resultType="java.util.Map">
+
+        select
+           <!--如果gender=1,就会返回男,否则返回女-->
+            if(gender = 1, '男性员工', '女性员工') name,
+            count(*) value
+        from emp
+        group by gender
+
     </select>
 
 </mapper>

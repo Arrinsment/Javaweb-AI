@@ -25,6 +25,7 @@ public class DeptServiceImpl implements DeptService {
     //之前那个DeptMapperImpl是普通类,贴@Mapper也不会成为Bean,已删除
     @Autowired
     private DeptMapper deptMapper;
+
     @Override
     public List<Dept> findAll() {
         return deptMapper.findAll() ;

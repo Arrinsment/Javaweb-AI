@@ -27,6 +27,16 @@
        username: root
        password: 1234
 
+      #配置文件上传的大小(输入关键字multipart就可以看到了)
+     servlet:
+       multipart:
+         #最大请求文件的大小(就是你一次性上传所有文件的大小)
+         max-request-size: 100MB
+         #最大单个文件的大小
+         max-file-size: 2MB
+
+
+
    #mybatis 的日志输出
    mybatis:
      configuration:
@@ -36,4 +46,16 @@
 
      mapper-locations: classpath:com/itheima/mapper/*.xml
 
+   #配置事务管理日志级别
+   logging:
+     level:
+       org.springframework.jdbc.support.JdbcTransactionManager: debug
+
+
+   #阿里云OSS
+   aliyun:
+     oss:
+       endpoint: https://oss-cn-beijing.aliyuncs.com
+       bucketName: java-si
+       region: cn-beijing
 
