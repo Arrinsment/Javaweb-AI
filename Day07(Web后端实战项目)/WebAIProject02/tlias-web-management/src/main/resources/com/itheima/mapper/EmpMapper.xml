@@ -31,7 +31,6 @@
         WHERE id = #{id}
     </update>-->
 
-
     <!--set标签：会自动生成set关键字；会自动的删除掉更新字段后多余,比如最后这里的update是空的,然后末尾就会多个逗号,这个set会自动去删除-->
     <update id="updateById">
         UPDATE emp

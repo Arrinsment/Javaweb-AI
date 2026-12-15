@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.ClazzMapper">
+    <!--这里是从MyBatis中文网的探 究已映射的 SQL 语句 去找的-->
+
+
+    <!-- 班级列表条件分页查询 -->
+    <select id="list" resultType="com.itheima.pojo.Clazz">
+
+       <!-- as是起别名的意思 -->
+        select
+        c.*,
+        e.name as masterName
+        from clazz c left join emp e on c.master_id = e.id
+        <where>
+            <!-- 班级名称模糊查询 -->
+            <if test="name != null and name != ''">
+                c.name like concat('%', #{name}, '%')
+            </if>
+            <!-- 结课时间范围：开始时间 -->
+           <!-- &gt; 是greater than; ,表示大于的意思-->
+            <if test="begin != null">
+                c.end_date &gt;= #{begin}
+            </if>
+
+            <!-- 结课时间范围：结束时间 -->
+          <!-- &lt; 是less than 的意思表示 小于的意思 -->
+            <if test="end != null">
+                c.end_date &lt;= #{end}
+            </if>
+        </where>
+        order by c.update_time desc
+    </select>
+
+</mapper>

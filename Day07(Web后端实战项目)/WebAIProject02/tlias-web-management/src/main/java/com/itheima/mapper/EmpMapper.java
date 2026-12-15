@@ -1,19 +1,16 @@
 package com.itheima.mapper;
-
 import com.itheima.pojo.Emp;
 import com.itheima.pojo.EmpQueryParam;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
-
 import java.util.List;
 import java.util.Map;
 
 /**
  *  员工信息
  */
-
 @Mapper
 public interface EmpMapper {
 
@@ -31,11 +28,9 @@ public interface EmpMapper {
   //--------------------------------------------------------------------------------------------------  */
 
 
-
-
   //--------------------------------------基于papaerHelper插件的分页查询方式---------------------------------
   //就是任何与分页查询相关的代码都不用去写了,就是一个正常的查询sql语句
-//  @Select("select e.* from emp e left join dept d on  e.dept_id=d.id order by e.update_time desc ")
+ //@Select("select e.* from emp e left join dept d on  e.dept_id=d.id order by e.update_time desc ")
   /*public List<Emp> list(@Param("name") String name, @Param("gender") Integer gender,*/
   /*                      @Param("begin") LocalDate begin, @Param("end") LocalDate end);*/
 
@@ -45,6 +40,7 @@ public interface EmpMapper {
   //比较复杂,就可以通过xml映射的方式去查询注解
 
   public List<Emp> list(EmpQueryParam empQueryParam);
+
 
   //----------------------------------------新增员工-----------------------------
   /**
@@ -67,8 +63,6 @@ public interface EmpMapper {
    void deleteById(Integer[] ids);
 
 
-
-
   //--------------根据id去查询员工的工作信息以及员工的工作经历信息----------
   //面对比较复杂的SQL语句,可以直接在xml文件上去定义,
   //这里是直接把光标移动到getById上面,然   后去按Alt+enter
@@ -80,7 +74,6 @@ public interface EmpMapper {
    * @param emp
    */
   void updateById(Emp emp);
-
 
 
   /**
@@ -102,7 +95,6 @@ public interface EmpMapper {
   // hm.put("num",6);
 
   //然后把不同的Map集合封装在List集合中
-
 
   /**
    * 统计员工性别人数

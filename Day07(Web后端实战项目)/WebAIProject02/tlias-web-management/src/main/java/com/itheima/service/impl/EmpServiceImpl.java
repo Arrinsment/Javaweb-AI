@@ -51,7 +51,6 @@ public class EmpServiceImpl implements EmpService {
     //关于PageHelper的注意事项
     //1.定义的SQL语句后面不可以加分号
     //2.PageHelper只会给紧跟他的第一个查询SQL语句进行分页操作
-
     //这个PageHelper的底层原理,我们不是要进行对数据库的查询码?
     //他会自动的对我们的查询语句进行一个分页改造,就是我们手写的那2条分页语句进行改造,
     //然后我们要对返回值,进行一个强转,把这些值强转为一个 (Page<Emp>)的集合,然后这个集合,就装了各种各样关于分页的数据
@@ -59,44 +58,28 @@ public class EmpServiceImpl implements EmpService {
 
    /* @Override
     public PageResult<Emp> page(Integer page, Integer pageSize, String name, Integer gender, LocalDate begin, LocalDate end) {
-
-
-
        //1.设置分页参数
 
         PageHelper.startPage(page,pageSize);
 
-
        //2.执行查询
         List<Emp> emplist = empMapper.list(  name,  gender,  begin, end);
-
 
         //3.解析查询结果并封装
         Page<Emp> p=(Page<Emp>) emplist;
         return new PageResult<Emp>(p.getTotal(),p.getResult());
-
     }*/
 
     @Override
     public PageResult<Emp> page(EmpQueryParam empQueryParam) {
-
-
         //1.设置分页参数
-
-
         PageHelper.startPage(empQueryParam.getPage(),empQueryParam.getPageSize());
-
-
         //2.执行查询
         List<Emp> emplist = empMapper.list(empQueryParam);
-
-
         //3.解析查询结果并封装
         Page<Emp> p=(Page<Emp>) emplist;
         return new PageResult<Emp>(p.getTotal(),p.getResult());
-
     }
-
 
     @Override
     @Transactional(rollbackFor = {Exception.class})
@@ -109,7 +92,6 @@ public class EmpServiceImpl implements EmpService {
     //为了让所有异常(无论是运行时的异常还是编译时的异常)都进行事物管理,可以在@Transactional后面加上一个(rollbackFor = {Exception.class})
 
     public void save(Emp emp) {
-
 
         try {
             emp.setCreateTime(LocalDateTime.now());

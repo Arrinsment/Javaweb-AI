@@ -18,6 +18,7 @@ import java.util.Arrays;
 @RequestMapping("/emps")
 public class EmpController {
 
+
     @Autowired
     private EmpService empService;
 
@@ -58,7 +59,6 @@ public class EmpController {
       return  Result.success(pageResults);
   }
 
-
   //---------------------------新增员工----------------------------
     @PostMapping
     public Result  save(@RequestBody Emp emp ){
@@ -96,5 +96,8 @@ public class EmpController {
      empService.update(emp);
      return  Result.success();
     }
+
+
+
 
 }
