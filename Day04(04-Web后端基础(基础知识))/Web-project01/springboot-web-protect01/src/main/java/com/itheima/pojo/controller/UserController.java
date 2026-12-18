@@ -11,11 +11,36 @@ import java.util.List;
 //目的是去接收前端发来的请求
 //用户信息Controller
 //这里有不懂的可以去看看我写的笔记的文件夹
+
 @RestController
 public class UserController  {
 
+   /* //方式一:属性注入
     @Autowired
     private UserService u;//=new UserServiceImpl();
+   */
+
+
+    /*//方式二: 构造器注入
+    private final UserService u;
+
+    @Autowired //如果当前类中只存在一个构造函数, @Autowired可以省略
+    public UserController(UserService userService) {
+        this.u = userService;
+    }*/
+
+
+    //方式三:setter注入
+    private  UserService u;
+    //这里不能用final方法去修饰,final要求因为构造方法跑完那刻,必须已经赋值完毕,而这里的构造方法为空( java会自动偷偷加上无参空构造(public UserController(){})
+    //与方式二做个区分
+    @Autowired
+    public void setU(UserService u) {
+        this.u = u;
+    }
+
+
+
 
     @RequestMapping("/list")
     //返回给前端的是个json数据也就是一个字符串的数据

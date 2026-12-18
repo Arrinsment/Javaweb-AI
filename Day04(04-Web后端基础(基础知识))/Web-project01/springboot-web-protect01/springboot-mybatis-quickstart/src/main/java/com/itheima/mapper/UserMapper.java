@@ -62,14 +62,21 @@ public interface UserMapper {
     //- 如果传的是一个实体对象（User）：#{字段名} 直接去拿对象里面的属性，不需要 `@Param`；
     //- 如果是多个独立的普通参数（多个 String、Integer），不加 @Param，MyBatis 有可能分不清 #{} 对应的是哪一个，所以加上 `@Param("xxx")给参数起名字。
     //有了 `@Param`，就建立了固定映射：#{里面的名字} ↔ @Param("这里写的名字")。
-    //`@Param("这里写的名字")` 必须和 #{这里的名字} 保持一致。
+    //`@Param("这里写的名字")` 必须和 #{这里的名字} 保持一致。加了这个之后他就知道从什么地方去取
 
     @Select("select * from user where username=#{username} and password=#{password}")
-    public User findByUsernameAndpassword(@Param("username")String username,@Param("password")String password);
+    public User findByUsernameAndpassword(@Param("username")String A,@Param("password")String B);
+
 
     //说明：基于官方骨架创建的springboot项目中，接口编译时会保留方法形参名，@Param注解可以省略（#{形参名}）。
     //@Select("select * from user where username=#{uname} and password=#{pwd}")
     //public User findByUsernameAndPassword(String uname,         String pwd);j就是上下面的2个名字要对应起来即可
+    
+    //都是MyBaits从里面去拿,然后放进去,比如这里是@Param("username")String A,
+    //MyBaits就会发现@Param("username")的名字和#{username}的名字相同,就会从把A的数据放入到username当中
+
+    //假如这里是普通的对象就是findByUsernameAndpassword(员工 员工名),MyBatis就自动拿出放在里面去
+
 
 }
 

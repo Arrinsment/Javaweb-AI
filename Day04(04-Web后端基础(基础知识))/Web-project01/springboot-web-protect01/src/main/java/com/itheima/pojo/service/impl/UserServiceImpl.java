@@ -19,12 +19,10 @@ public class UserServiceImpl implements UserService {
     //因为刚刚我们已经在Dao中实现了这个User这个Dao的实现类,然后我们利用接口多态的知识去获取对象即可
     //public 是公共的意思,意思是只要我在本包中导入其他类的包,那么那个类的方法我也是可以去用的/,我导入了dao的实现类的包才可以去用他的方法
 
-
     @Autowired  //这个不可以写在方法里面,然后程序运行的时候,会自动去查询该程序运行的Bean对象,并赋值给该成员变量
     UserDaoImpl userDao; // = new UserDaoImpl();
     @Override
     public List<User> findAll() {
-
 
         List<String> all = userDao.findAll();
 
@@ -36,7 +34,6 @@ public class UserServiceImpl implements UserService {
             String name = parts[3];
             Integer age = Integer.parseInt(parts[4]);
             LocalDateTime updateTime = LocalDateTime.parse(parts[5], DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-
 
             return new User(id, username, password, name, age, updateTime);
         }).collect(Collectors.toList());
