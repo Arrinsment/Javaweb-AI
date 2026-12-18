@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.StudentMapper">
+
+    <!--批量删除用in,in = "在不在这一堆里",是就去删除-->
+   <delete id="deleteById">
+    delete from student where id in
+    <foreach collection="ids" item="id" separator="," open="(" close=")">
+        #{id}
+    </foreach>
+</delete>
+
+    <!--这里是从MyBatis中文网的探 究已映射的 SQL 语句 去找的-->
+    <!-- 班级列表条件分页查询 -->
+
+    <select id="page" resultType="com.itheima.pojo.Student">
+        <!-- as是起别名的意思 -->
+        select
+        s.id, s.name, no, gender, phone, id_card, is_college, address, degree,
+        graduation_date, clazz_id, violation_count, violation_score, s.create_time, s.update_time,c.name as clazzName
+        from student s left join clazz c on s.clazz_id = c.id
+        <where>
+            <!-- 班级名称模糊查询 -->
+            <if test="name != null and name != ''">
+              and  s.name like concat('%', #{name}, '%')
+            </if>
+
+            <if test=" degree!= null ">
+             and    s.degree=#{degree}
+            </if>
+            <if test=" clazzId!= null ">
+             and   s.clazz_id=#{clazzId}
+            </if>
+        </where>
+        order by s.update_time desc
+    </select>
+
+
+    <select id="getstudentCountData" resultType="java.util.Map">
+
+        select clazz.name as className
+             , (select count(*) from  student where clazz_id=clazz.id) as num  from clazz
+
+
+    </select>
+    <select id="getStudentDegreeData" resultType="com.itheima.pojo.StudentDegreeData">
+        select
+
+         /*   **then 后面跟字符串，用单引号**——如`then 'JavaEE就业163期'`*/
+          (case when degree=1 then '初中'
+               when degree=2 then '高中'
+               when degree=3 then '大专'
+               when degree=4 then '本科'
+               when degree=5 then '硕士'
+               when degree=6 then '博士'
+               else '其他' end) name,
+          count(*) value from  student group by  degree
+    </select>
+
+
+
+</mapper>

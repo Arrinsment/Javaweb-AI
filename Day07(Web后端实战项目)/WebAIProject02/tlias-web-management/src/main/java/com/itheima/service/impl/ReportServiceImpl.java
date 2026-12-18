@@ -1,10 +1,14 @@
 package com.itheima.service.impl;
 
 import com.itheima.mapper.EmpMapper;
+import com.itheima.mapper.StudentMapper;
 import com.itheima.pojo.JobOption;
+import com.itheima.pojo.StudentCount;
+import com.itheima.pojo.StudentDegreeData;
 import com.itheima.service.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Map;
 
@@ -12,8 +16,12 @@ import java.util.Map;
 public class ReportServiceImpl implements ReportService {
 
 
+
     @Autowired
     private EmpMapper empMapper;
+    @Autowired
+    private StudentMapper studentMapper;
+
 
     @Override
     public JobOption getEmpJobData() {
@@ -52,5 +60,28 @@ public class ReportServiceImpl implements ReportService {
     public List<Map<String, Object>> getEmpGenderData() {
 
         return empMapper.countEmpGenderData();
+    }
+
+    //统计学生的对应人数
+    //然后获取出来然后返回
+    @Override
+    public StudentCount getstudentCountData() {
+
+       List<Map<String,Object>> list=studentMapper.getstudentCountData();
+
+        List<String> className = list.stream().map(dataMap -> (String) dataMap.get("className")).toList();
+        //这里sql底层返回的是bigint类型,然后mybaits封装的类型,因为这里我么是Object,默认就是转化为Long,所以我们要强转为Long
+        List<Long> num = list.stream().map(dataMap -> (Long) dataMap.get("num")).toList();
+
+        StudentCount studentCount  = new StudentCount(className,num);
+
+        return  studentCount;
+
+    }
+
+    @Override
+    public StudentDegreeData[] getstudentDegreeData() {
+        StudentDegreeData []studentDegreeData=studentMapper.getStudentDegreeData();
+        return  studentDegreeData;
     }
 }

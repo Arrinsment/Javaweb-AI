@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -97,6 +98,14 @@ public class EmpController {
      return  Result.success();
     }
 
+
+    //----------------------查询全部员工------------------------
+    @GetMapping("/list")
+    public  Result select(){
+      log.info("查询全部员工");
+        List<Emp> list  = empService.selectAll();
+      return Result.success(list);
+    }
 
 
 

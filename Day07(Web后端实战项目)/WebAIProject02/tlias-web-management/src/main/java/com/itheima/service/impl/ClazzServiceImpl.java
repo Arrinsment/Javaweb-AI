@@ -2,7 +2,9 @@ package com.itheima.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.itheima.exception.BusinessException;
 import com.itheima.mapper.ClazzMapper;
+import com.itheima.mapper.StudentMapper;
 import com.itheima.pojo.Clazz;
 import com.itheima.pojo.ClazzQueryParam;
 import com.itheima.pojo.PageResult;
@@ -11,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -18,6 +21,9 @@ public class ClazzServiceImpl implements ClazzService {
 
     @Autowired
     private ClazzMapper clazzMapper;
+
+    @Autowired
+    private StudentMapper student;
 
     /**
      *  基于PageHelper去实现分页查询
@@ -65,6 +71,8 @@ public class ClazzServiceImpl implements ClazzService {
              //- 当前时间 < 开课时间：状态未 "未开班"。
              //- 否则，就是 "在读中"。
 
+
+        //现在来看这个问题,就是任何判断,逻辑相关的问题都在业务层去完成,数据库就只是完成CRUD
         LocalDate now=LocalDate.now();
         for (Clazz clazz : clazzList) {
             if(now.isBefore(clazz.getBeginDate())){
@@ -84,4 +92,69 @@ public class ClazzServiceImpl implements ClazzService {
 
     }
 
+
+    /**
+     * 添加班级
+     */
+    @Override
+    public void save(Clazz clazz) {
+        LocalDateTime ld=LocalDateTime.now();
+        clazz.setCreateTime(ld);
+        clazz.setUpdateTime(ld);
+        clazzMapper.save(clazz);
+    }
+
+    /**
+     * 根据ID查询
+     * @param id
+     * @return
+     */
+    @Override
+    public Clazz getInfo(Integer id) {
+          Clazz clazz=clazzMapper.getInfo(id);
+        return clazz ;
+    }
+
+    /**
+     * 根据ID去更新信息
+     * @param clazz
+     */
+    @Override
+    public void update(Clazz clazz) {
+        LocalDateTime ldt= LocalDateTime.now();
+        clazz.setUpdateTime(ldt);
+        clazzMapper.update( clazz);
+    }
+
+    /**
+     * 根据ID去删除信息
+     * @param id
+     *
+     */
+    @Override
+    public void delete(Integer id) {
+
+        //他这里要去删除之前要看看班级下面有没有学员,如果有学员
+        //并提示错误信息："对不起, 该班级下有学生, 不能直接删除"
+
+        //1.去统计具体的学员数量
+           Integer  res= student.countByClazzId(id);
+           if(res>0) {
+               //这里和之前javaSE的异常一样,当抛了异常后,后面的代码就都不会去执行了
+              throw  new BusinessException("对不起, 该班级下有学生, 不能直接删除");
+              //然后这个异常,会被全局异常处理器捕捉到(见GlobalExceptionHandler,那个类)
+               //然后返回消息给前端,如果没有这个全局异常类前端什么都看不到的
+           }
+          clazzMapper.delete(id);
+    }
+
+
+    @Override
+    public List<Clazz> selecet() {
+     List<Clazz> clazz=clazzMapper.select();
+     return  clazz;
+    }
+
+
 }
+

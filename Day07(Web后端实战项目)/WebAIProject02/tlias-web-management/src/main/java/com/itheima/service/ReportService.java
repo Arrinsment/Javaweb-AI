@@ -1,6 +1,8 @@
 package com.itheima.service;
 
 import com.itheima.pojo.JobOption;
+import com.itheima.pojo.StudentCount;
+import com.itheima.pojo.StudentDegreeData;
 
 import java.util.List;
 import java.util.Map;
@@ -19,4 +21,17 @@ public interface ReportService {
      * @return
      */
     List<Map<String, Object>> getEmpGenderData();
+
+    /**
+     * 统计班级人数
+     * @return
+     */
+    StudentCount getstudentCountData();
+
+
+    /**统计学生学员学历统计
+     *
+     * @return
+     */
+    StudentDegreeData[] getstudentDegreeData();
 }

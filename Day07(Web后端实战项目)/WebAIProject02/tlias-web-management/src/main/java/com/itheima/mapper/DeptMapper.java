@@ -9,7 +9,6 @@ import java.util.List;
 public interface DeptMapper {
 
 
-
     /**
      *1.查询所有的部门数据
      */
@@ -44,8 +43,9 @@ public interface DeptMapper {
     //在application.yml文件中有,就是在mybaits下面配置下面这个
     // 开启下划线转驼峰映射:create_time -> createTime( #开启驼峰命名映射开关)
     //map-underscore-to-camel-case: true(就是自动把create_time转化为createTime然后放在Dept里面)
-    @Select("select  id, name, create_time , update_time  from  dept order by update_time desc")
 
+    //驼峰自动转化(map-underscore-to-camel-case)只在【查询(select)结果封装】时生效:列名->属性名,方向别搞混,就是下面这里
+    @Select("select  id, name, create_time , update_time  from  dept order by update_time desc")
     List<Dept> findAll();
 
     /**
@@ -62,8 +62,13 @@ public interface DeptMapper {
      */
 
     //注意:insert方向【没有】自动驼峰转化!列名create_time是手写的,#{createTime}是精确按属性名去dept对象调getCreateTime()取值
-    //两边对应关系是手动写的:列名用下划线(数据库习惯),#{}里用驼峰(Java属性名),写#{create_time}会直接报错找不到属性
-    //驼峰自动转化(map-underscore-to-camel-case)只在【查询结果封装】时生效:列名->属性名,方向别搞混
+
+    //两边对应关系是手动写的且是一一对应的:列名用下划线(数据库习惯),#{}里用驼峰(Java属性名),写#{create_time}会直接报错找不到属性
+
+    //驼峰自动转化(map-underscore-to-camel-case)只在【查询(select)结果封装】时生效:列名->属性名,方向别搞混
+
+    //就是这里的#{name}确实是从dept中拿出来放在里面去的,但是#{name}和前面的dept(name,)是 一一对应的关系 ,和什么驼峰映射无关的,
+    //比如把values(#{createTime},#{name}, 写成这样就会一一对应,就会把#{createTime}的值给name
 
     @Insert("insert into  dept(name, create_time, update_time) values(#{name},#{createTime},#{updateTime} )")
     void insert(Dept dept);
@@ -82,4 +87,9 @@ public interface DeptMapper {
     //注意两个易错点:1. #{updateTime}和where之间要有空格 2. 结尾不要多写括号
     @Update("update dept set name=#{name}, update_time=#{updateTime} where id=#{id}")
     void update(Dept dept);
+
+
+
+    @Select("select  count(*) from emp where emp.dept_id=#{id}")
+    Integer countEmp(Integer id);
 }

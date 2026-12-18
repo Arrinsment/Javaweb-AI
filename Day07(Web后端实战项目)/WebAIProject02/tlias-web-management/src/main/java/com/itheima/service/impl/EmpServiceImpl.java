@@ -156,4 +156,11 @@ public class EmpServiceImpl implements EmpService {
         }
 
     }
+
+    @Override
+    public List<Emp> selectAll() {
+     List<Emp> list =  empMapper.selcetAll();
+        return list;
+    }
+
 }

@@ -17,6 +17,7 @@ public class EmpLogServiceImpl implements EmpLogService {
     //需要在一个新的事物去运行
     @Transactional(propagation = Propagation.REQUIRES_NEW )
 
+
     @Override
     public void insertLog(EmpLog empLog) {
         empLogMapper.insert(empLog);

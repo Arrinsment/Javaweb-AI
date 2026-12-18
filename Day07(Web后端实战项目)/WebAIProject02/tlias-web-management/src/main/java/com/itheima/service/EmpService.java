@@ -4,6 +4,8 @@ import com.itheima.pojo.Emp;
 import com.itheima.pojo.EmpQueryParam;
 import com.itheima.pojo.PageResult;
 
+import java.util.List;
+
 /**
  * 分页查询的方法
  * page:页码
@@ -39,6 +41,21 @@ public interface EmpService {
      */
     Emp getInfo(Integer id);
 
+
+    /**
+     * 修改(更新)员工
+     *
+     * @param emp
+     */
     void update(Emp emp);
+
+
+    /**
+     * 查询所有员工
+     * @return
+     */
+    List<Emp> selectAll();
+
+
 }
 

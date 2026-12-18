@@ -24,4 +24,5 @@ public class ClazzQueryParam {
     private  LocalDate  end;
     private  Integer page;
     private  Integer pageSize;
+
 }

@@ -2,6 +2,8 @@ package com.itheima.controller;
 
 import com.itheima.pojo.JobOption;
 import com.itheima.pojo.Result;
+import com.itheima.pojo.StudentCount;
+import com.itheima.pojo.StudentDegreeData;
 import com.itheima.service.ReportService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +22,7 @@ public class ReportController {
     private ReportService reportService;
 
         /**
-         * 统计员工职位人数的
+         * 统计员工职位人数
          */
         @GetMapping("/empjobData")
         public Result getEmpJobData(){
@@ -38,10 +40,32 @@ public class ReportController {
         public Result getEmpGenderData(){
          List<Map<String,Object>> genderlist= reportService.getEmpGenderData();
          return  Result.success(genderlist);
-
-
         }
 
+
+     /**
+      *统计班级人数
+      * 请求路径：/report/studentCountData
+      * 请求方式：GET
+      */
+    @GetMapping("/studentCountData")
+     public Result getstudentCountData(){
+       StudentCount studentCount= reportService.getstudentCountData();
+       return Result.success(studentCount);
+    }
+
+
+    /**
+     * 学员学历统计
+     * /report/studentDegreeData
+     */
+    @GetMapping("/studentDegreeData")
+    public Result getStudentDegreeData(){
+
+            StudentDegreeData[]studentDegreeData= reportService.getstudentDegreeData();
+
+            return Result.success(studentDegreeData);
+    }
 
 
 }

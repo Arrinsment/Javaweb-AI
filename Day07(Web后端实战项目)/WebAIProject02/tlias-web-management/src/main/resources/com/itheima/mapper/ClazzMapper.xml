@@ -10,6 +10,8 @@
     <select id="list" resultType="com.itheima.pojo.Clazz">
 
        <!-- as是起别名的意思 -->
+       <!-- 这里的<where>之间建议去使用就是if,因为条件之间要加上and,
+        因为2个条件同时成立的时候,中间要有and,分隔开</where>-->
         select
         c.*,
         e.name as masterName
@@ -17,18 +19,19 @@
         <where>
             <!-- 班级名称模糊查询 -->
             <if test="name != null and name != ''">
-                c.name like concat('%', #{name}, '%')
+             <!--  开头这个and,<where></where>,会吃掉        -->
+               and c.name like concat('%', #{name}, '%')
             </if>
             <!-- 结课时间范围：开始时间 -->
            <!-- &gt; 是greater than; ,表示大于的意思-->
             <if test="begin != null">
-                c.end_date &gt;= #{begin}
+              and  c.end_date &gt;= #{begin}
             </if>
 
             <!-- 结课时间范围：结束时间 -->
           <!-- &lt; 是less than 的意思表示 小于的意思 -->
             <if test="end != null">
-                c.end_date &lt;= #{end}
+            and    c.end_date &lt;= #{end}
             </if>
         </where>
         order by c.update_time desc

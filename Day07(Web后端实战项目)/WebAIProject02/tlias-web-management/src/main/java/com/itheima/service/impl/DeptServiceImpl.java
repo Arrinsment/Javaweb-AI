@@ -1,5 +1,6 @@
 package com.itheima.service.impl;
 
+import com.itheima.exception.DeleteException;
 import com.itheima.mapper.DeptMapper;
 import com.itheima.pojo.Dept;
 import com.itheima.service.DeptService;
@@ -33,7 +34,17 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     public void deleteById(Integer id) {
-        deptMapper.deleteByID(id);
+
+        //这里还要去加个需求如果下面有员工则提示:返回给前端
+        //对不起，当前部门下有员工，不能直接删除！
+            Integer count= deptMapper.countEmp(id);
+            if(count>0){
+                throw new DeleteException("对不起，当前部门下有员工，不能直接删除！");
+            }
+            else {
+                deptMapper.deleteByID(id);
+            }
+
     }
 
     @Override
@@ -60,6 +71,5 @@ public class DeptServiceImpl implements DeptService {
         //同样注意:用注入的代理对象 deptMapper(小写)调用,而不是接口名 DeptMapper
         deptMapper.update(dept);
     }
-
 
 }

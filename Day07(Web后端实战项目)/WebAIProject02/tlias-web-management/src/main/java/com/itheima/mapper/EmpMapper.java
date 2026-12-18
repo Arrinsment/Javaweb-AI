@@ -1,10 +1,8 @@
 package com.itheima.mapper;
 import com.itheima.pojo.Emp;
 import com.itheima.pojo.EmpQueryParam;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.*;
+
 import java.util.List;
 import java.util.Map;
 
@@ -16,7 +14,6 @@ public interface EmpMapper {
 
 
   /*//------------------------------------------原始分页查询的方式------------------------------------
-
   //---------------- 1.查询总的记录数------------------------
     @Select("select count(*) from emp left join dept d on emp.dept_id = d.id")
     public Long count();
@@ -26,7 +23,6 @@ public interface EmpMapper {
     public List<Emp> list(@Param("start") Integer start,@Param("pageSize") Integer pageSize);
 
   //--------------------------------------------------------------------------------------------------  */
-
 
   //--------------------------------------基于papaerHelper插件的分页查询方式---------------------------------
   //就是任何与分页查询相关的代码都不用去写了,就是一个正常的查询sql语句
@@ -62,11 +58,11 @@ public interface EmpMapper {
   //---------------------------删除员工-------------------------
    void deleteById(Integer[] ids);
 
-
   //--------------根据id去查询员工的工作信息以及员工的工作经历信息----------
   //面对比较复杂的SQL语句,可以直接在xml文件上去定义,
   //这里是直接把光标移动到getById上面,然   后去按Alt+enter
     Emp getById(@Param("id") Integer id);
+
 
 
   /**
@@ -100,11 +96,13 @@ public interface EmpMapper {
    * 统计员工性别人数
    * @return
    */
+
   List<Map<String, Object>> countEmpGenderData();
-
-
-
-
+    /**
+     * 查询所有员工
+     */
+    @Select("select * from  emp e  ")
+     List<Emp> selcetAll();
 }
 
 
