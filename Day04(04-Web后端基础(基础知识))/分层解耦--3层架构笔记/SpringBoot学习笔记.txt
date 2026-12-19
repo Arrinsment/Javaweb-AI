@@ -7,8 +7,12 @@
 2.→ Tomcat（tomcat 公猫，Web服务器，负责网络收发）收到这条网络请求
 > Tomcat 和 SpringBoot 的关系：Tomcat 是独立的Web服务器，专门负责网络连接、接收浏览器请求、向外发送响应；SpringBoot本身不是服务器，SpringBoot内置整合了Tomcat。启动SpringBoot项目时，SpringBoot自动启动Tomcat，Tomcat收到请求之后，转发给Spring里面的SpringMVC模块处理。Tomcat看不懂注解、Java代码。
 
+然后补充一下:过滤器Filter会在这里起到过滤作用,不仅仅是在三层架构之上了,直接在Tomcat往SpringMvc交数据的途中起到了拦截作用
 
 3.→ 交给 SpringMVC
+
+然后拦截器Interceptor是在这里起了拦截作用,就是SpringMvc往下去找的过程中,拦截下来,也是在三层架构之上
+
 ( Spring：春天（框架名字）> MVC：Model（模型：数据对象，比如User） View（视图：页面）Controller（控制器：调度柜台）)
 SpringMVC 扫描注解，开始匹配：
 - @RestController
