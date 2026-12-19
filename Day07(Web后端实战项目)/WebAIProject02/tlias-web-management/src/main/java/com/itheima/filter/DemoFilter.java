@@ -1,0 +1,36 @@
+package com.itheima.filter;
+
+import jakarta.servlet.*;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+
+//拦截所有请求(/*代表所有请求)
+//@WebFilter(urlPatterns = "/*")
+@Slf4j
+public class DemoFilter  implements Filter {
+
+    //初始化方法,web服务器启动的时候执行,只执行一次
+    @Override
+    public void init(FilterConfig filterConfig) throws ServletException {
+        log.info("init 初始化方法 .........");
+        Filter.super.init(filterConfig);
+    }
+
+    //拦截到请求之后去执行,会执行多次
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain filterChain) throws IOException, ServletException {
+         log.info("拦截到了请求........");
+
+         //放行
+         filterChain.doFilter(request,response);
+
+    }
+
+    //销毁方法,web服务器关闭的时候去执行,只执行一次
+    @Override
+    public void destroy() {
+        log.info("destory 销毁方法 .........");
+        Filter.super.destroy();
+    }
+}

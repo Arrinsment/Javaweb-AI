@@ -103,6 +103,16 @@ public interface EmpMapper {
      */
     @Select("select * from  emp e  ")
      List<Emp> selcetAll();
+
+
+  /**
+   * 根据用户名和密码去查询员工
+   * @param emp
+   * @return
+   */
+  @Select("select id, username, name from emp where username = #{username} and password = #{password}")
+  Emp selectByUsernameAndPassword(Emp emp);
+
 }
 
 
