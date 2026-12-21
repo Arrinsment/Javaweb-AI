@@ -24,7 +24,7 @@ public class ReportController {
         /**
          * 统计员工职位人数
          */
-        @GetMapping("/empjobData")
+        @GetMapping("/empJobData")
         public Result getEmpJobData(){
             log.info("统计员工职位人数");
          JobOption jobOption= reportService.getEmpJobData();
